@@ -1,0 +1,38 @@
+{
+  "expo": {
+    "name": "Task Dashboard",
+    "slug": "collaborative-task-dashboard",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#0F0F1A"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.collaborativetaskdashboard",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Se necesita acceso a la cámara para adjuntar fotos a tus tareas.",
+        "NSPhotoLibraryUsageDescription": "Se necesita acceso a la galería para adjuntar fotos a tus tareas."
+      }
+    },
+    "android": {
+      "package": "com.collaborativetaskdashboard",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
+    },
+    "plugins": [
+      "expo-camera",
+      [
+        "expo-build-properties",
+        {
+          "android": { "kotlinVersion": "1.9.0" }
+        }
+      ]
+    ]
+  }
+}
