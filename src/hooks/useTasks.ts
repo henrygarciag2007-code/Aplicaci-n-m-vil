@@ -21,8 +21,8 @@ export const useTasks = (filter: FilterType): UseTasksReturn => {
   useEffect(() => {
     const allSub = database
       .get<Task>('tasks')
-      .query()
-      .observe()
+      .query(Q.sortBy('updated_at', Q.desc))
+      .observeWithColumns(['completed'])
       .subscribe((result) => setAllTasks(result));
     return () => allSub.unsubscribe();
   }, []);
@@ -31,18 +31,17 @@ export const useTasks = (filter: FilterType): UseTasksReturn => {
   useEffect(() => {
     const collection = database.get<Task>('tasks');
     let query;
-    switch (filter) {
-      case 'completed':
-        query = collection.query(Q.where('completed', true));
-        break;
-      case 'pending':
-        query = collection.query(Q.where('completed', false));
-        break;
-      default:
-        query = collection.query();
+    if (filter === 'all') {
+      query = collection.query(Q.sortBy('updated_at', Q.desc));
+    } else {
+      const filterValue = filter === 'completed';
+      query = collection.query(
+        Q.where('completed', filterValue),
+        Q.sortBy('updated_at', Q.desc)
+      );
     }
 
-    const sub = query.observe().subscribe((result) => {
+    const sub = query.observeWithColumns(['completed']).subscribe((result) => {
       setTasks(result);
       setIsLoading(false);
     });

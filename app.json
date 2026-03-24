@@ -5,6 +5,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
+    "icon": "./assets/icon.png",
     "splash": {
       "resizeMode": "contain",
       "backgroundColor": "#0F0F1A"
@@ -18,11 +19,16 @@
       }
     },
     "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#7C6AF7"
+      },
       "package": "com.collaborativetaskdashboard",
       "permissions": [
         "android.permission.CAMERA",
         "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.WRITE_EXTERNAL_STORAGE"
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.RECORD_AUDIO"
       ]
     },
     "plugins": [
@@ -30,9 +36,16 @@
       [
         "expo-build-properties",
         {
-          "android": { "kotlinVersion": "1.9.0" }
+          "android": {
+            "kotlinVersion": "1.9.0"
+          }
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "a1c50f7d-9445-4ede-9fda-801a0792c288"
+      }
+    }
   }
 }

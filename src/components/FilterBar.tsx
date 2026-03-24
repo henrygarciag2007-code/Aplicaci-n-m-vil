@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, TouchableOpacity, Text, StyleSheet } from 'react-native';
+import { ScrollView, TouchableOpacity, Text, StyleSheet } from 'react-native';
 import { FilterType, useAppStore } from '@/store/useAppStore';
 import { colors } from '@/theme/colors';
 import { typography } from '@/theme/typography';
@@ -15,7 +15,11 @@ export const FilterBar: React.FC = () => {
   const { filter, setFilter } = useAppStore();
 
   return (
-    <View style={styles.container}>
+    <ScrollView 
+      horizontal 
+      showsHorizontalScrollIndicator={false} 
+      contentContainerStyle={styles.container}
+    >
       {FILTERS.map((f) => {
         const isActive = filter === f.key;
         return (
@@ -35,7 +39,7 @@ export const FilterBar: React.FC = () => {
           </TouchableOpacity>
         );
       })}
-    </View>
+    </ScrollView>
   );
 };
 

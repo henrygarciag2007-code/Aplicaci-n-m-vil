@@ -12,6 +12,8 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Task } from '@/database/models/Task';
 import { TaskAttachment } from '@/database/models/TaskAttachment';
 import { colors } from '@/theme/colors';
@@ -22,6 +24,7 @@ import { AttachmentButton } from './AttachmentButton';
 import { AttachmentThumbnail } from './AttachmentThumbnail';
 import { getUserNameFromId } from '@/utils/avatarUtils';
 import { useCamera } from '@/hooks/useCamera';
+import { RootStackParamList } from '@/navigation/types';
 
 interface TaskItemProps {
   task: Task;
@@ -30,6 +33,7 @@ interface TaskItemProps {
 export const TaskItem: React.FC<TaskItemProps> = ({ task }) => {
   const [attachment, setAttachment] = useState<TaskAttachment | null>(null);
   const { getAttachment } = useCamera();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const scale = useSharedValue(1);
   const checkOpacity = useSharedValue(task.completed ? 1 : 0);
@@ -73,71 +77,76 @@ export const TaskItem: React.FC<TaskItemProps> = ({ task }) => {
   const userName = getUserNameFromId(task.userId);
 
   return (
-    <Animated.View
-      style={[
-        styles.container,
-        task.completed && styles.containerCompleted,
-        containerAnimated,
-      ]}
-      accessibilityRole="button"
-      accessibilityLabel={`Tarea: ${task.title}. Estado: ${task.completed ? 'completada' : 'pendiente'}`}
+    <TouchableOpacity
+      activeOpacity={0.9}
+      onPress={() => navigation.navigate('TaskDetail', { taskId: task.id })}
     >
-      {/* Fila principal */}
-      <View style={styles.row}>
-        <AvatarView name={userName} size={38} />
+      <Animated.View
+        style={[
+          styles.container,
+          task.completed && styles.containerCompleted,
+          containerAnimated,
+        ]}
+        accessibilityRole="button"
+        accessibilityLabel={`Tarea: ${task.title}. Estado: ${task.completed ? 'completada' : 'pendiente'}`}
+      >
+        {/* Fila principal */}
+        <View style={styles.row}>
+          <AvatarView name={userName} size={38} />
 
-        <View style={styles.content}>
-          <Text
-            style={[styles.title, task.completed && styles.titleCompleted]}
-            numberOfLines={2}
-          >
-            {task.title}
-          </Text>
-
-          <View style={styles.metaRow}>
-            <View
-              style={[
-                styles.badge,
-                {
-                  backgroundColor: task.completed
-                    ? `${colors.success}22`
-                    : `${colors.primary}22`,
-                },
-              ]}
+          <View style={styles.content}>
+            <Text
+              style={[styles.title, task.completed && styles.titleCompleted]}
+              numberOfLines={2}
             >
-              <Text
+              {task.title}
+            </Text>
+
+            <View style={styles.metaRow}>
+              <View
                 style={[
-                  styles.badgeText,
-                  { color: task.completed ? colors.success : colors.primary },
+                  styles.badge,
+                  {
+                    backgroundColor: task.completed
+                      ? `${colors.success}22`
+                      : `${colors.primary}22`,
+                  },
                 ]}
               >
-                {task.completed ? 'COMPLETADA' : 'PENDIENTE'}
-              </Text>
+                <Text
+                  style={[
+                    styles.badgeText,
+                    { color: task.completed ? colors.success : colors.primary },
+                  ]}
+                >
+                  {task.completed ? 'COMPLETADA' : 'PENDIENTE'}
+                </Text>
+              </View>
+              <Text style={styles.userId}>User #{task.userId}</Text>
             </View>
-            <Text style={styles.userId}>User #{task.userId}</Text>
           </View>
+
+          {/* Checkbox con animación */}
+          <TouchableOpacity
+            style={[styles.checkbox, task.completed && styles.checkboxDone]}
+            onPress={() => void handleToggle()}
+            activeOpacity={0.8}
+            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: task.completed }}
+            accessibilityLabel="Marcar tarea como completada"
+          >
+            <Animated.Text style={[styles.checkmark, checkAnimated]}>✓</Animated.Text>
+          </TouchableOpacity>
         </View>
 
-        {/* Checkbox con animación */}
-        <TouchableOpacity
-          style={[styles.checkbox, task.completed && styles.checkboxDone]}
-          onPress={() => void handleToggle()}
-          activeOpacity={0.8}
-          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked: task.completed }}
-          accessibilityLabel="Marcar tarea como completada"
-        >
-          <Animated.Text style={[styles.checkmark, checkAnimated]}>✓</Animated.Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* Fila de adjunto — siempre visible */}
-      <View style={styles.attachmentRow}>
-        {attachment ? <AttachmentThumbnail uri={attachment.uri} size={44} /> : null}
-        <AttachmentButton taskId={task.id} hasAttachment={!!attachment} />
-      </View>
-    </Animated.View>
+        {/* Fila de adjunto — siempre visible */}
+        <View style={styles.attachmentRow}>
+          {attachment ? <AttachmentThumbnail uri={attachment.uri} size={44} /> : null}
+          <AttachmentButton taskId={task.id} hasAttachment={!!attachment} />
+        </View>
+      </Animated.View>
+    </TouchableOpacity>
   );
 };
 

@@ -68,6 +68,7 @@ export const DashboardScreen: React.FC = () => {
 
         {/* Lista principal */}
         <FlashList<Task>
+          key={filter}
           data={tasks}
           renderItem={renderItem}
           keyExtractor={keyExtractor}
